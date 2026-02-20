@@ -4,6 +4,9 @@
 #include <inttypes.h>
 #include <type_traits>
 #include <typeinfo>
+#if defined(__GNUC__)
+#include <mm_malloc.h>
+#endif
 
 #include "rep.h"
 

@@ -7,6 +7,10 @@
 #include <sys/time.h>
 #include <iostream>
 
+#if defined(__GNUC__)
+#include <mm_malloc.h>
+#endif
+
 #ifdef ERT_OPENMP
 #include <omp.h>
 #endif
