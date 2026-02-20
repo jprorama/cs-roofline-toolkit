@@ -4,6 +4,9 @@
 #include <inttypes.h>
 #include <type_traits>
 #include <typeinfo>
+#if defined(__GNUC__)
+#include <mm_malloc.h>
+#endif
 
 #include "rep.h"
 
@@ -48,7 +51,9 @@ void initialize(uint64_t nsize, T *__restrict__ A, double value)
 template <typename T, typename std::enable_if<!std::is_same<T, half2>::value, int>::type = 0>
 void initialize(uint64_t nsize, T *__restrict__ A, double value)
 {
-#ifdef ERT_INTEL
+#if defined(__GNUC__) || defined(__clang__)
+    __builtin_assume_aligned(A, ERT_ALIGN);
+#elif ERT_INTEL
   __assume_aligned(A, ERT_ALIGN);
 #elif __xlC__
   __alignx(ERT_ALIGN, A);
@@ -201,7 +206,9 @@ void gpuKernel(uint32_t nsize, uint32_t ntrials, T *__restrict__ A, int *bytes_p
   *bytes_per_elem        = sizeof(*A);
   *mem_accesses_per_elem = 2;
 
-#ifdef ERT_INTEL
+#if defined(__GNUC__) || defined(__clang__)
+    __builtin_assume_aligned(A, ERT_ALIGN);
+#elif ERT_INTEL
   __assume_aligned(A, ERT_ALIGN);
 #elif __xlC__
   __alignx(ERT_ALIGN, A);
@@ -220,7 +227,9 @@ void kernel(uint64_t nsize, uint64_t ntrials, T *__restrict__ A, int *bytes_per_
   *bytes_per_elem = sizeof(*A);
   *mem_accesses_per_elem = 2;
 
-#ifdef ERT_INTEL
+#if defined(__GNUC__) || defined(__clang__)
+    __builtin_assume_aligned(A, ERT_ALIGN);
+#elif ERT_INTEL
   __assume_aligned(A, ERT_ALIGN);
 #elif __xlC__
   __alignx(ERT_ALIGN, A);
